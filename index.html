@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Happy 4 Months — Nanna</title>
+<style>
+:root{--bg:#fff6f8;--accent:#ff3b5c;--box:#b3001b}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+.container{text-align:center;padding:22px}
+h1{margin:0 0 8px;font-size:28px;color:#333}
+.subtitle{color:#666;margin-bottom:12px}
+.box-wrap{position:relative;width:320px;margin:18px auto;cursor:pointer}
+.gift-box{width:320px;height:220px;background:var(--box);border-radius:14px;position:relative;transform-origin:top center;transition:transform 700ms cubic-bezier(.2,.9,.3,1);box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.lid{position:absolute;left:0;top:-48px;width:100%;height:80px;background:var(--box);border-radius:14px 14px 0 0;transform-origin:bottom center;transition:transform 700ms}
+.ribbon{position:absolute;left:50%;transform:translateX(-50%);top:34px;width:160px;height:18px;background:#fff;border-radius:10px}
+.ribbon:after{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-22px;width:48px;height:48px;background:#fff;border-radius:50%}
+.cake-stage{position:absolute;left:50%;transform:translateX(-50%);top:36px;width:260px;height:160px;pointer-events:none;opacity:0;transition:opacity 600ms}
+.cake{position:relative;width:220px;height:140px;margin:0 auto;transform-origin:center bottom;}
+/* heart cake */
+.heart{position:absolute;left:50%;transform:translateX(-50%);top:6px;width:180px;height:120px;background:#ff2b4a;border-radius:90px 90px 40px 40px}
+.cake-top{position:absolute;left:50%;transform:translateX(-50%);top:18px;width:160px;height:40px;border-radius:30px;background:#ff6b81;display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+.cake-text{font-size:13px}
+.candles{position:absolute;top:-4px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.candle{width:8px;height:28px;background:#fff;border-radius:3px;position:relative;box-shadow:inset 0 0 0 2px #f0c}
+.flame{position:absolute;top:-20px;left:50%;transform:translateX(-50%) scale(0);width:12px;height:18px;border-radius:50%;background:linear-gradient(#ffd26a,#ff6a00);transform-origin:center bottom;transition:transform 200ms}
+.flame.on{transform:translateX(-50%) scale(1)}
+.controls{margin-top:16px;display:flex;gap:10px;justify-content:center;opacity:0;transition:opacity 400ms}
+.controls.show{opacity:1}
+.btn{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer;box-shadow:0 8px 18px rgba(255,59,92,.18)}
+.smallbtn{padding:8px 10px;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,.06);cursor:pointer}
+#confetti{position:fixed;left:0;top:0;pointer-events:none;z-index:9000}
+.footer-links{position:fixed;left:12px;bottom:12px;display:flex;gap:10px}
+.linkbtn{background:#fff;padding:8px 10px;border-radius:8px;text-decoration:none;color:#333;box-shadow:0 6px 12px rgba(0,0,0,.08)}
+.note{font-size:13px;color:#555;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<audio id="bgm" autoplay loop>
+  <source src="yad.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<div class="container">
+  <h1>Happy 4 months nanna 🤍</h1>
+  <p class="subtitle">Click the red box to open your surprise</p>
+
+  <div class="box-wrap" id="boxWrap" title="Click to open">
+    <div class="gift-box" id="giftBox"></div>
+    <div class="lid" id="lid"></div>
+    <div class="ribbon"></div>
+
+    <div class="cake-stage" id="cakeStage">
+      <div class="cake" id="cake">
+        <div class="candles" id="candles">
+          <div class="candle"><div class="flame" id="f1"></div></div>
+          <div class="candle"><div class="flame" id="f2"></div></div>
+          <div class="candle"><div class="flame" id="f3"></div></div>
+        </div>
+        <div class="heart" id="heartCake"></div>
+        <div class="cake-top"><div class="cake-text">Happy 4 Months Nanna 🤍</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Tip: After opening, follow the buttons to light → blow → cut the cake.</div>
+
+  <div class="controls" id="controls">
+    <button class="btn" id="lightBtn">Light the candle</button>
+    <button class="btn hidden" id="blowBtn">Blow the candle</button>
+    <button class="smallbtn hidden" id="cutBtn">Cut the cake</button>
+  </div>
+</div>
+
+<div class="footer-links">
+  <a class="linkbtn" href="reasons.html">Reasons I love you</a>
+  <a class="linkbtn" href="secret.html">Secret Letter 🔐</a>
+</div>
+
+<script>
+/* confetti - lightweight particles */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+let confs = [];
+function rand(a,b){return Math.random()*(b-a)+a}
+function spawnConfetti(){
+  confs=[];
+  for(let i=0;i<140;i++){
+    confs.push({x:rand(0,W),y:rand(-H,0),vx:rand(-2,2),vy:rand(2,6),w:rand(6,12),h:rand(4,8),c:['#fff','#ffd166','#ff6b81','#ffd6e0'][Math.floor(rand(0,4))]});
+  }
+  render();
+}
+let confActive=false;
+function render(){
+  if(!confActive) return;
+  ctx.clearRect(0,0,W,H);
+  for(let p of confs){
+    ctx.fillStyle = p.c;
+    ctx.fillRect(p.x,p.y,p.w,p.h);
+    p.x += p.vx; p.y += p.vy;
+    if(p.y>H){ p.y=-10; p.x=rand(0,W);}
+  }
+  requestAnimationFrame(render);
+}
+
+/* box open sequence */
+const boxWrap = document.getElementById('boxWrap');
+const lid = document.getElementById('lid');
+const gift = document.getElementById('giftBox');
+const cakeStage = document.getElementById('cakeStage');
+const controls = document.getElementById('controls');
+const lightBtn = document.getElementById('lightBtn');
+const blowBtn = document.getElementById('blowBtn');
+const cutBtn = document.getElementById('cutBtn');
+const flames = [document.getElementById('f1'),document.getElementById('f2'),document.getElementById('f3')];
+
+let opened=false, lit=false;
+
+boxWrap.addEventListener('click', function(){
+  if(opened) return;
+  opened=true;
+  lid.style.transform = 'rotateX(-75deg) translateY(-8px)';
+  gift.style.transform = 'translateY(28px) scale(0.98)';
+  setTimeout(()=>{ cakeStage.style.opacity=1; controls.classList.add('show'); },600);
+  confActive=true; spawnConfetti();
+  setTimeout(()=>{ setTimeout(()=>{ confActive=false; },1400); },2000);
+});
+
+/* light candle */
+lightBtn.addEventListener('click', function(){
+  if(lit) return;
+  lit=true;
+  flames.forEach(f=>f.classList.add('on'));
+  lightBtn.classList.add('hidden');
+  blowBtn.classList.remove('hidden');
+  cutBtn.classList.remove('hidden');
+  confActive=true; spawnConfetti();
+  setTimeout(()=>{ confActive=false; },1200);
+});
+
+/* blow */
+blowBtn.addEventListener('click', function(){
+  if(!lit) return;
+  flames.forEach(f=>f.classList.remove('on'));
+  blowBtn.textContent='Blown! 🎉';
+  // smoke puff
+  const puff = document.createElement('div');
+  puff.style.position='absolute'; puff.style.left='50%'; puff.style.top='38%';
+  puff.style.transform='translateX(-50%)'; puff.style.width='120px'; puff.style.height='60px';
+  puff.style.background='radial-gradient(rgba(0,0,0,0.06),transparent)'; puff.style.borderRadius='50%'; puff.style.opacity='0.9';
+  document.body.appendChild(puff);
+  setTimeout(()=>puff.style.opacity=0,1400);
+  setTimeout(()=>{ if(!confActive){ confActive=true; spawnConfetti(); setTimeout(()=>confActive=false,900) } },200);
+});
+
+/* cut cake */
+cutBtn.addEventListener('click', function(){
+  cutBtn.disabled=true;
+  cutBtn.textContent='Cutting...';
+  // slice element
+  const slice = document.createElement('div');
+  slice.style.position='absolute';
+  slice.style.left='50%';
+  slice.style.top='36%';
+  slice.style.transform='translateX(-10%) rotate(-6deg)';
+  slice.style.width='86px';
+  slice.style.height='86px';
+  slice.style.background='#ff9aa2';
+  slice.style.borderRadius='40px 40px 20px 20px';
+  slice.style.boxShadow='0 12px 24px rgba(0,0,0,0.12)';
+  slice.style.transition='transform 900ms ease, opacity 700ms';
+  document.getElementById('cake').appendChild(slice);
+  setTimeout(()=>{ slice.style.transform='translateX(92px) rotate(-6deg)'; slice.style.opacity=1 },90);
+  setTimeout(()=>{ cutBtn.textContent='Cut! Enjoy 🍰'; },950);
+});
+
+/* responsive canvas */
+window.addEventListener('resize', ()=>{ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; });
+
+/* prevent easy audio right-click */
+document.getElementById('bgm').addEventListener('contextmenu', e=>e.preventDefault());
+
+</script>
+</body>
+</html> 
